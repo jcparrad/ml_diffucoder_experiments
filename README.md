@@ -11,7 +11,7 @@ This guide shows how to **build** a Docker image and **run** a GPU-accelerated J
 
 ## 1) Prerequisites on the OCI VM
 
-1. A GPU-enabled OCI instance (e.g., **A100 40GB** or similar).  
+1. A GPU-enabled OCI instance (e.g., **A10 24GB**, **A100 40GB** or similar).  
 2. **NVIDIA driver** installed on the host (check with `nvidia-smi`).  
 3. **NVIDIA Container Toolkit** installed so Docker can pass the GPU through:  
    - On most modern Docker installs (19.03+), you run with `--gpus all`.  
@@ -28,13 +28,6 @@ docker --version
 ```
 
 ---
-
-
-
-
-
-
-
 
 
 
@@ -103,14 +96,6 @@ huggingface-cli download apple/DiffuCoder-7B-Base --local-dir ./DiffuCoder-7B-Ba
 
 
 
-
-
-
-
-
-
-
-
 ___
 
 ## 2) Example `Dockerfile`
@@ -161,16 +146,7 @@ Open it in your browser (replace `127.0.0.1` with your OCI VM public IP if you a
 
 ---
 
-## 5) Verify GPU inside the container
 
-In a new Jupyter notebook cell (or container shell):
-```bash
-!nvidia-smi
-```
-
-You should see your NVIDIA GPU (e.g., A100) and memory stats. If not, check your host drivers and Docker GPU runtime.
-
----
 
 ## 6) Inference notebook
 
