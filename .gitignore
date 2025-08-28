@@ -1,0 +1,50 @@
+# Python cache / bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+env/
+venv/
+ENV/
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Logs and outputs
+*.log
+*.out
+*.err
+
+# System / editor files
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Docker
+*.pid
+*.seed
+*.pid.lock
+
+# Hugging Face / cache
+huggingface/
+cache/
+*.safetensors
+
+# Large model directory
+model_repo/*
+
+# OCI specific
+oci_api_key.pem
+oci_config
