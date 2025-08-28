@@ -94,6 +94,9 @@ Download only the VACE version
 
 ```bash
 huggingface-cli download apple/DiffuCoder-7B-Instruct --local-dir ./DiffuCoder-7B-Instruct --local-dir-use-symlinks False
+
+huggingface-cli download apple/DiffuCoder-7B-Base --local-dir ./DiffuCoder-7B-Base --local-dir-use-symlinks False
+
 ```
 
 
@@ -169,80 +172,14 @@ You should see your NVIDIA GPU (e.g., A100) and memory stats. If not, check your
 
 ---
 
-## 6) Minimal inference notebook snippet
+## 6) Inference notebook
 
-Create a new Python 3 notebook in JupyterLab and run:
+Check these notebooks:
+1. [experiment_DiffuCoder-7B-Instruct.ipynb](experiments/experiment_DiffuCoder-7B-Instruct.ipynb)
+2. [experiment_DiffuCoder-7B-Base.ipynb](experiments/experiment_DiffuCoder-7B-Base.ipynb)
 
-```python
-import torch
-from transformers import AutoModel, AutoTokenizer
 
-model_name = "apple/DiffuCoder-7B-Instruct"
+## 6) References:
 
-tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
-model = AutoModel.from_pretrained(model_name, torch_dtype=torch.bfloat16, trust_remote_code=True)
-model = model.to("cuda").eval()
-
-query = "Write a function to find the shared elements from two lists."
-prompt = (
-    "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n"
-    "<|im_start|>user\n" + query.strip() + "\n<|im_end|>\n"
-    "<|im_start|>assistant\n"
-)
-
-# Number of tokens generated per diffusion step
-TOKEN_PER_STEP = 1
-
-inputs = tokenizer(prompt, return_tensors="pt").to("cuda")
-output = model.diffusion_generate(
-    inputs.input_ids,
-    attention_mask=inputs.attention_mask,
-    max_new_tokens=256,
-    output_history=True,
-    return_dict_in_generate=True,
-    steps=256 // TOKEN_PER_STEP,
-    temperature=0.3,
-    top_p=0.95,
-    alg="entropy",
-    alg_temp=0.0,
-)
-
-new_tokens = output.sequences[0][inputs.input_ids.shape[1]:]
-generated_text = tokenizer.decode(new_tokens.tolist())
-print(generated_text.split("<|dlm_pad|>")[0])
-```
-
-**Notes:**
-- DiffuCoder uses diffusion-based generation and can be **slower** than standard autoregressive LLMs.  
-- For smaller VRAM, you may try `torch_dtype=torch.float16` or reduce `max_new_tokens` / `steps`.  
-- If you use a private HF token, set `HF_TOKEN` env var and pass `use_auth_token=True` in `from_pretrained(...)`.
-
----
-
-## 7) Common troubleshooting
-
-- **`CUDA out of memory`**: Reduce `max_new_tokens`, `steps`, or batch size; ensure you’re on a GPU with ≥24 GB VRAM (A100 40 GB recommended).  
-- **No GPU visible in container**: Verify host drivers, NVIDIA Container Toolkit, and use `--gpus all`.  
-- **Timeout in browser**: Open OCI network port 8888 or use SSH tunneling.  
-- **Slow generation**: Diffusion-based decoding is compute-heavy; expect tens of seconds to minutes per response.  
-- **Version conflicts**: Pin versions in the Dockerfile (e.g., `transformers==4.44.2`) if needed.
-
----
-
-## 8) Clean up
-
-Stop the container (Ctrl+C in the terminal running it), or in another shell:
-```bash
-docker ps          # find container ID
-docker stop <ID>   # stop it
-```
-
-Remove the image if no longer needed:
-```bash
-docker rmi diffucoder:latest
-```
-
----
-
-### That’s it!
-You now have a reproducible Docker + GPU + Jupyter setup for running **DiffuCoder-7B-Instruct** on **OCI**.
+1. https://github.com/apple/ml-diffucoder/tree/main
+2. https://huggingface.co/apple/DiffuCoder-7B-Instruct
